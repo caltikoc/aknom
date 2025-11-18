@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>16.11.2024 ❤️</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* ARKA PLAN DEGRADE */
+        body::before {
+            content: "";
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top left, #ffd6e8 0%, #ffeef3 40%, #fff 100%);
+            z-index: -2;
+        }
+
+        /* HARİTA */
+        #map {
+            height: 100vh;
+            width: 100%;
+            filter: sepia(15%) hue-rotate(320deg) contrast(95%);
+        }
+
+        /* BAŞLIK KARTI */
+        .title-card {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 20px 40px;
+            border-radius: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(255, 105, 180, 0.25);
+            animation: fadeIn 1s ease-out forwards;
+            text-align: center;
+            border: 1px solid #ffdce5;
+        }
+
+        .title-card h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 42px;
+            color: #d63384;
+            margin: 0;
+        }
+
+        .title-card p {
+            margin: 0;
+            font-weight: 600;
+            color: #444;
+        }
+
+        #dayCounter {
+            margin-top: 10px;
+            font-size: 19px;
+            font-weight: 600;
+            color: #e63979;
+            animation: softPulse 2s infinite;
+        }
+
+        @keyframes softPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* KALP MARKER */
+        .custom-heart {
+            font-size: 52px;
+            text-align: center;
+            line-height: 50px;
+            cursor: pointer;
+            filter: drop-shadow(0 0 10px rgba(255, 143, 180, 0.7));
+        }
+
+        .heart-inner {
+            animation: heartbeat 1.4s infinite ease-in-out;
+        }
+
+        @keyframes heartbeat {
+            0% {
+                transform: scale(1);
+            }
+
+            25% {
+                transform: scale(1.22);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+
+            60% {
+                transform: scale(1.17);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* POPUP */
+        .leaflet-popup-content-wrapper {
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 13px;
+            border: 2px solid #ffc4ce;
+            padding: 10px;
+        }
+
+        .popup-message {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #444;
+        }
+
+        .popup-date {
+            font-weight: bold;
+            font-size: 18px;
+            color: #d63384;
+        }
+
+        /* YAĞAN KALPLER */
+        .floating-heart {
+            position: fixed;
+            top: -10%;
+            opacity: 0.5;
+            z-index: 9999;
+            pointer-events: none;
+            user-select: none;
+            animation: float 6s linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="title-card">
+        <p id="dayCounter"></p>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        var enlem = 43.270965;
+        var boylam = 68.344213;
+
+        var mesajBaslik = "💗 16.11.2024 💗";
+        var mesajIcerik = "Her şey tam burda başladı canıııım...<br> <br> iyiki girdin hayatıma Aknoomm iyiki varsın<br> sen gelince her şey guzelleştiiii<br><br>kalbimin en guzel köşesindesin aşkitooom meleğim benimmmm 💖<br> cok seviyorum seni hiiç unutmam bunuuu 💫💗<br><br> sen benimsin ben de seninnnn 😘💞";
+
+        // HARİTA
+        var map = L.map('map', { zoomControl: false }).setView([enlem, boylam], 16);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        // HEART ICON
+        var heartIcon = L.divIcon({
+            className: 'custom-heart',
+            html: '<div class="heart-inner">❤️</div>',
+            iconSize: [50, 50],
+            iconAnchor: [25, 25]
+        });
+
+        var marker = L.marker([enlem, boylam], { icon: heartIcon }).addTo(map);
+
+        marker.bindPopup(`
+            <span class="popup-date">${mesajBaslik}</span><br>
+            <span class="popup-message">${mesajIcerik}</span>
+        `);
+
+        marker.on('click', function () {
+            this.openPopup();
+            map.flyTo([enlem, boylam], 17, { animate: true, duration: 1.5 });
+        });
+
+        // GÜN SAYACI
+        function updateDayCounter() {
+            const startDate = new Date("2024-11-16T00:00:00");
+            const now = new Date();
+            const diff = now - startDate;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+            document.getElementById("dayCounter").innerHTML =
+                `<span style="color:#ff007a;">${days}</span> gündür 💖+💖=💖<br> <span style="color:#000; font-size: 12px; font-weight: 100">Kalbe Tıkla</span>`;
+        }
+
+        updateDayCounter();
+        setInterval(updateDayCounter, 3600000);
+
+        // YAĞAN KALPLER
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = ['💗', '💞', '💓', '💕'][Math.floor(Math.random() * 4)];
+
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 28 + 12 + 'px';
+            heart.style.animationDuration = Math.random() * 4 + 3 + 's';
+
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+        setInterval(createHeart, 350);
+    </script>
+
+</body>
+
+</html>
